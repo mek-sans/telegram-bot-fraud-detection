@@ -1,0 +1,203 @@
+{
+  "best_model": "svm",
+  "models": {
+    "naive_bayes": {
+      "accuracy": 0.9567,
+      "macro_precision": 0.9459,
+      "macro_recall": 0.935,
+      "macro_f1": 0.9399,
+      "weighted_precision": 0.9564,
+      "weighted_recall": 0.9567,
+      "weighted_f1": 0.9562,
+      "per_class": {
+        "Legitimate": {
+          "precision": 0.9812623274161736,
+          "recall": 0.996993987975952,
+          "f1-score": 0.989065606361829,
+          "support": 998.0
+        },
+        "Spam": {
+          "precision": 0.9351032448377581,
+          "recall": 0.8637602179836512,
+          "f1-score": 0.8980169971671388,
+          "support": 367.0
+        },
+        "Scam": {
+          "precision": 0.9212121212121213,
+          "recall": 0.9440993788819876,
+          "f1-score": 0.9325153374233128,
+          "support": 483.0
+        },
+        "accuracy": 0.9567099567099567,
+        "macro avg": {
+          "precision": 0.945859231155351,
+          "recall": 0.9349511949471969,
+          "f1-score": 0.9398659803174269,
+          "support": 1848.0
+        },
+        "weighted avg": {
+          "precision": 0.9564005130748122,
+          "recall": 0.9567099567099567,
+          "f1-score": 0.9562037992883687,
+          "support": 1848.0
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "Legitimate",
+          "Spam",
+          "Scam"
+        ],
+        "matrix": [
+          [
+            995,
+            0,
+            3
+          ],
+          [
+            14,
+            317,
+            36
+          ],
+          [
+            5,
+            22,
+            456
+          ]
+        ]
+      }
+    },
+    "logistic_regression": {
+      "accuracy": 0.9697,
+      "macro_precision": 0.9567,
+      "macro_recall": 0.9584,
+      "macro_f1": 0.9575,
+      "weighted_precision": 0.9698,
+      "weighted_recall": 0.9697,
+      "weighted_f1": 0.9698,
+      "per_class": {
+        "Legitimate": {
+          "precision": 0.9959798994974874,
+          "recall": 0.9929859719438878,
+          "f1-score": 0.9944806823883593,
+          "support": 998.0
+        },
+        "Spam": {
+          "precision": 0.921832884097035,
+          "recall": 0.9318801089918256,
+          "f1-score": 0.926829268292683,
+          "support": 367.0
+        },
+        "Scam": {
+          "precision": 0.9522821576763485,
+          "recall": 0.9503105590062112,
+          "f1-score": 0.9512953367875647,
+          "support": 483.0
+        },
+        "accuracy": 0.9696969696969697,
+        "macro avg": {
+          "precision": 0.956698313756957,
+          "recall": 0.9583922133139748,
+          "f1-score": 0.9575350958228691,
+          "support": 1848.0
+        },
+        "weighted avg": {
+          "precision": 0.9698338151081064,
+          "recall": 0.9696969696969697,
+          "f1-score": 0.9697585011663372,
+          "support": 1848.0
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "Legitimate",
+          "Spam",
+          "Scam"
+        ],
+        "matrix": [
+          [
+            991,
+            5,
+            2
+          ],
+          [
+            4,
+            342,
+            21
+          ],
+          [
+            0,
+            24,
+            459
+          ]
+        ]
+      }
+    },
+    "svm": {
+      "accuracy": 0.9756,
+      "macro_precision": 0.9665,
+      "macro_recall": 0.9634,
+      "macro_f1": 0.9649,
+      "weighted_precision": 0.9756,
+      "weighted_recall": 0.9756,
+      "weighted_f1": 0.9756,
+      "per_class": {
+        "Legitimate": {
+          "precision": 0.996003996003996,
+          "recall": 0.998997995991984,
+          "f1-score": 0.9974987493746873,
+          "support": 998.0
+        },
+        "Spam": {
+          "precision": 0.9523809523809523,
+          "recall": 0.9264305177111717,
+          "f1-score": 0.9392265193370166,
+          "support": 367.0
+        },
+        "Scam": {
+          "precision": 0.9510204081632653,
+          "recall": 0.9648033126293996,
+          "f1-score": 0.9578622816032888,
+          "support": 483.0
+        },
+        "accuracy": 0.9756493506493507,
+        "macro avg": {
+          "precision": 0.9664684521827378,
+          "recall": 0.9634106087775184,
+          "f1-score": 0.9648625167716642,
+          "support": 1848.0
+        },
+        "weighted avg": {
+          "precision": 0.9755836875966746,
+          "recall": 0.9756493506493507,
+          "f1-score": 0.975566756757041,
+          "support": 1848.0
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "Legitimate",
+          "Spam",
+          "Scam"
+        ],
+        "matrix": [
+          [
+            997,
+            0,
+            1
+          ],
+          [
+            4,
+            340,
+            23
+          ],
+          [
+            0,
+            17,
+            466
+          ]
+        ]
+      }
+    }
+  }
+}

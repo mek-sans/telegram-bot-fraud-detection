@@ -1,0 +1,24 @@
+# Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Secrets
+.env
+
+# Raw & processed datasets (download locally per data/raw/README.md)
+data/raw/*.csv
+data/raw/*.tsv
+data/raw/*.txt
+data/raw/SMSSpamCollection
+data/raw/readme
+data/processed/
+
+# Exported binary model artifacts
+models/*.joblib
