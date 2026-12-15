@@ -6,6 +6,7 @@ import re
 from typing import Any
 
 import numpy as np
+from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS
 
 from src.ml_pipeline.preprocess import clean_text
 
@@ -35,13 +36,21 @@ def extract_heuristic_cues(raw_text: str) -> list[str]:
     return cues
 
 
+def _is_informative_term(term: str) -> bool:
+    """Reject terms made of stop words, e.g. 'is', 'your', 'for the', 'at url'."""
+    return all(token not in ENGLISH_STOP_WORDS for token in term.split())
+
+
 def _get_class_weights(model: Any, class_idx: int) -> np.ndarray | None:
-    """Extract per-feature weights for a target class from linear or NB models."""
+    """Extract per-feature weights for a target class; positive means 'pushes toward class'."""
     if hasattr(model, "coef_"):
         coef = model.coef_
         return coef[class_idx] if coef.ndim > 1 else coef
     if hasattr(model, "feature_log_prob_"):
-        return model.feature_log_prob_[class_idx]
+        # Raw log-probs are all negative; compare against the other classes instead.
+        log_prob = model.feature_log_prob_
+        others = np.delete(log_prob, class_idx, axis=0)
+        return log_prob[class_idx] - others.mean(axis=0)
     if hasattr(model, "calibrated_classifiers_"):
         coefs = [
             clf.estimator.coef_[class_idx]
@@ -60,7 +69,10 @@ def extract_top_keywords(
     predicted_label: str,
     top_k: int = 5,
 ) -> list[str]:
-    """Return top contributing TF-IDF terms present in the message."""
+    """Return top TF-IDF terms in the message that push toward ``predicted_label``.
+
+    Stop-word-only terms and terms that push away from the label are skipped.
+    """
     vec = vectorizer.transform([cleaned_text])
     nonzero_indices = vec.nonzero()[1]
     if len(nonzero_indices) == 0:
@@ -74,9 +86,14 @@ def extract_top_keywords(
 
     scored: list[tuple[float, str]] = []
     for idx in nonzero_indices:
+        term = str(feature_names[idx])
+        if not _is_informative_term(term):
+            continue
         tfidf_val = float(vec[0, idx])
         score = tfidf_val * float(weights[idx]) if weights is not None else tfidf_val
-        scored.append((score, str(feature_names[idx])))
+        if score <= 0:
+            continue
+        scored.append((score, term))
 
     scored.sort(key=lambda item: item[0], reverse=True)
     return [term for _, term in scored[:top_k]]
