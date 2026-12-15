@@ -48,5 +48,5 @@ See full spec: [SPEC-prediction-api.md](../spec/SPEC-prediction-api.md)
   - Verify: `uv run pytest tests/prediction_api -v && uv run ruff check src/prediction_api tests/prediction_api`
   - Files: `tests/prediction_api/*`
 
-- [ ] Task: Smoke-test against the real trained model (requires datasets in `data/raw/`)
+- [x] Task: Smoke-test against the real trained model (requires datasets in `data/raw/`)
   - Verify: `uv run python -m src.ml_pipeline.prepare_data && uv run python -m src.ml_pipeline.train`, start the API, `POST /predict` with real Spam / Scam / Legitimate examples.
