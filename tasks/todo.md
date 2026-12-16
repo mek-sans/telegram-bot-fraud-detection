@@ -29,3 +29,24 @@
   - Acceptance: All `pytest` tests pass and `ruff check` reports zero issues.
   - Verify: `uv run pytest tests/ml_pipeline -v && uv run ruff check src/ml_pipeline tests/ml_pipeline`
   - Files: `src/ml_pipeline/*`, `tests/ml_pipeline/*`
+
+# Tasks: `prediction-api` (V1)
+
+See full spec: [SPEC-prediction-api.md](../spec/SPEC-prediction-api.md)
+
+- [x] Task: Write `spec/SPEC-prediction-api.md` and add `fastapi`, `uvicorn[standard]`, `httpx2` (dev)
+  - Acceptance: API contract (`/health`, `/predict`, error codes, env vars) documented; `uv sync` resolves.
+  - Files: `spec/SPEC-prediction-api.md`, `pyproject.toml`, `uv.lock`
+
+- [x] Task: Implement `predictor.py`, `schemas.py`, `config.py`, `main.py`
+  - Acceptance: Artifacts load once at startup; missing artifacts → `/health` degraded + `/predict` 503; `/predict` returns label, confidence, probabilities, is_suspicious, explanation, model_name, inference_ms.
+  - Verify: `uv run uvicorn src.prediction_api.main:app --port 8000` then `curl localhost:8000/health`
+  - Files: `src/prediction_api/*`
+
+- [x] Task: Write `TestClient` + predictor tests
+  - Acceptance: Tests train a tiny real model via `train_and_evaluate`; cover happy path, 422 validation (empty/whitespace/too long/missing/non-string), and 503 degraded mode.
+  - Verify: `uv run pytest tests/prediction_api -v && uv run ruff check src/prediction_api tests/prediction_api`
+  - Files: `tests/prediction_api/*`
+
+- [x] Task: Smoke-test against the real trained model (requires datasets in `data/raw/`)
+  - Verify: `uv run python -m src.ml_pipeline.prepare_data && uv run python -m src.ml_pipeline.train`, start the API, `POST /predict` with real Spam / Scam / Legitimate examples.
