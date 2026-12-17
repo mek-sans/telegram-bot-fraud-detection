@@ -77,7 +77,14 @@ uv run uvicorn src.prediction_api.main:app --reload --port 8000
 
 Full API contract: [`spec/SPEC-prediction-api.md`](spec/SPEC-prediction-api.md).
 
-### 5. Run tests and lint
+### 5. Run the Telegram bot locally
+
+```bash
+cp .env.example .env   # add your @BotFather token to TELEGRAM_BOT_TOKEN
+uv run python -m src.telegram_bot.main
+```
+
+### 6. Run tests and lint
 
 ```bash
 uv run pytest
@@ -85,6 +92,17 @@ uv run ruff check src tests
 ```
 
 The tests train a tiny model of their own, so they pass even without the datasets.
+
+## Deploy to Railway (24/7 Cloud Hosting)
+
+`Dockerfile`, `railway.toml`, and `start.sh` run both `prediction-api` and `telegram-bot` together in one container:
+
+1. Push your branch (and merge to `main`) so `models/best_model.joblib` and `models/tfidf_vectorizer.joblib` are on GitHub.
+2. On [Railway](https://railway.app/), create a **New Project → Deploy from GitHub Repo** and select this repository.
+3. In Railway **Variables**, add:
+   - `TELEGRAM_BOT_TOKEN` = `<your-@BotFather-token>`
+4. Railway builds `Dockerfile`, checks `/health`, and starts the Telegram bot automatically.
+   *(Remember to stop your local bot terminal if running on Railway, so two instances don't poll the same token.)*
 
 ## Troubleshooting
 

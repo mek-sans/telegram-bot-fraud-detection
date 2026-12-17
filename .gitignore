@@ -21,5 +21,4 @@ data/raw/SMSSpamCollection
 data/raw/readme
 data/processed/
 
-# Exported binary model artifacts
-models/*.joblib
+# Trained model artifacts (models/best_model.joblib & tfidf_vectorizer.joblib are tracked for cloud deploy)
