@@ -11,7 +11,13 @@ def test_from_dir_loads_artifacts_and_metadata(models_dir: Path) -> None:
     predictor = Predictor.from_dir(models_dir)
 
     assert set(predictor.classes) == {"Legitimate", "Spam", "Scam"}
-    assert predictor.model_name in {"naive_bayes", "logistic_regression", "svm"}
+    assert predictor.model_name in {
+        "naive_bayes",
+        "logistic_regression",
+        "svm",
+        "random_forest",
+        "soft_voting_ensemble",
+    }
 
 
 def test_predict_returns_consistent_probabilities_and_explanation(models_dir: Path) -> None:

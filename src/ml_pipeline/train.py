@@ -1,4 +1,4 @@
-"""Train and compare ML models on TF-IDF features and export the best artifacts."""
+"""Train, tune (CV), and compare ML models + ensembles on TF-IDF features."""
 
 from __future__ import annotations
 
@@ -10,6 +10,7 @@ from typing import Any
 import joblib
 import pandas as pd
 from sklearn.calibration import CalibratedClassifierCV
+from sklearn.ensemble import RandomForestClassifier, VotingClassifier
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
@@ -18,6 +19,7 @@ from sklearn.metrics import (
     confusion_matrix,
     precision_recall_fscore_support,
 )
+from sklearn.model_selection import GridSearchCV, StratifiedKFold
 from sklearn.naive_bayes import MultinomialNB
 from sklearn.svm import LinearSVC
 
@@ -31,21 +33,109 @@ from src.ml_pipeline.config import (
 )
 
 
-def build_models(min_class_count: int, random_state: int = RANDOM_STATE) -> dict[str, Any]:
-    """Instantiate the three candidate classifiers from the project proposal."""
+def _tune_with_cv(
+    estimator: Any,
+    param_grid: dict[str, list[Any]],
+    x_train: Any,
+    y_train: pd.Series,
+    cv_splits: int,
+    random_state: int = RANDOM_STATE,
+) -> tuple[Any, dict[str, Any]]:
+    """Run StratifiedKFold GridSearchCV on training data only; return best estimator & params."""
+    cv = StratifiedKFold(n_splits=cv_splits, shuffle=True, random_state=random_state)
+    search = GridSearchCV(
+        estimator=estimator,
+        param_grid=param_grid,
+        scoring="f1_macro",
+        cv=cv,
+        n_jobs=-1,
+    )
+    search.fit(x_train, y_train)
+    return search.best_estimator_, dict(search.best_params_)
+
+
+def build_models(
+    x_train: Any,
+    y_train: pd.Series,
+    min_class_count: int,
+    random_state: int = RANDOM_STATE,
+) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
+    """Train/tune candidate classifiers (NB, LogReg, SVM, Random Forest, Soft Voting)."""
     cv_folds = max(2, min(3, min_class_count))
-    return {
-        "naive_bayes": MultinomialNB(),
-        "logistic_regression": LogisticRegression(
-            max_iter=1000,
-            class_weight="balanced",
-            random_state=random_state,
-        ),
-        "svm": CalibratedClassifierCV(
-            LinearSVC(class_weight="balanced", random_state=random_state),
-            cv=cv_folds,
-        ),
+    use_grid_search = len(y_train) >= 30 and min_class_count >= 3
+    best_params: dict[str, dict[str, Any]] = {}
+
+    nb = MultinomialNB().fit(x_train, y_train)
+
+    lr_base = LogisticRegression(
+        max_iter=1000,
+        class_weight="balanced",
+        random_state=random_state,
+    )
+    if use_grid_search:
+        lr, best_params["logistic_regression"] = _tune_with_cv(
+            lr_base, {"C": [0.5, 1.0, 2.0]}, x_train, y_train, cv_folds, random_state
+        )
+    else:
+        lr = lr_base.fit(x_train, y_train)
+
+    svm_base = CalibratedClassifierCV(
+        LinearSVC(class_weight="balanced", random_state=random_state),
+        cv=cv_folds,
+    )
+    if use_grid_search:
+        svm, best_params["svm"] = _tune_with_cv(
+            svm_base,
+            {"estimator__C": [0.25, 0.5, 1.0, 2.0]},
+            x_train,
+            y_train,
+            cv_folds,
+            random_state,
+        )
+    else:
+        svm = svm_base.fit(x_train, y_train)
+
+    rf = RandomForestClassifier(
+        n_estimators=200,
+        class_weight="balanced",
+        random_state=random_state,
+        n_jobs=-1,
+    ).fit(x_train, y_train)
+
+    # Fresh unfitted clones for VotingClassifier so it fits cleanly on x_train.
+    lr_c = best_params.get("logistic_regression", {}).get("C", 1.0)
+    svm_c = best_params.get("svm", {}).get("estimator__C", 1.0)
+    ensemble = VotingClassifier(
+        estimators=[
+            ("nb", MultinomialNB()),
+            (
+                "lr",
+                LogisticRegression(
+                    C=lr_c,
+                    max_iter=1000,
+                    class_weight="balanced",
+                    random_state=random_state,
+                ),
+            ),
+            (
+                "svm",
+                CalibratedClassifierCV(
+                    LinearSVC(C=svm_c, class_weight="balanced", random_state=random_state),
+                    cv=cv_folds,
+                ),
+            ),
+        ],
+        voting="soft",
+    ).fit(x_train, y_train)
+
+    fitted = {
+        "naive_bayes": nb,
+        "logistic_regression": lr,
+        "svm": svm,
+        "random_forest": rf,
+        "soft_voting_ensemble": ensemble,
     }
+    return fitted, best_params
 
 
 def evaluate_model(
@@ -101,15 +191,16 @@ def train_and_evaluate(
     y_test = test_df["label"]
 
     min_class_count = int(y_train.value_counts().min())
-    candidates = build_models(min_class_count=min_class_count)
+    fitted_models, best_params = build_models(
+        x_train=x_train,
+        y_train=y_train,
+        min_class_count=min_class_count,
+    )
 
-    results: dict[str, dict[str, Any]] = {}
-    fitted_models: dict[str, Any] = {}
-
-    for name, clf in candidates.items():
-        clf.fit(x_train, y_train)
-        fitted_models[name] = clf
-        results[name] = evaluate_model(clf, x_test, y_test)
+    results = {
+        name: evaluate_model(clf, x_test, y_test)
+        for name, clf in fitted_models.items()
+    }
 
     best_name = max(results, key=lambda name: results[name]["macro_f1"])
     best_model = fitted_models[best_name]
@@ -129,6 +220,7 @@ def train_and_evaluate(
             "macro_f1": best_metrics["macro_f1"],
             "weighted_f1": best_metrics["weighted_f1"],
         },
+        "best_params": best_params,
         "trained_at": datetime.now(UTC).isoformat(),
         "dataset_summary": {
             "train_rows": len(train_df),
@@ -141,7 +233,11 @@ def train_and_evaluate(
         json.dumps(metadata, indent=2), encoding="utf-8"
     )
     (models_dir / "evaluation_report.json").write_text(
-        json.dumps({"best_model": best_name, "models": results}, indent=2), encoding="utf-8"
+        json.dumps(
+            {"best_model": best_name, "best_params": best_params, "models": results},
+            indent=2,
+        ),
+        encoding="utf-8",
     )
 
     print("Model Comparison (Test Set):")

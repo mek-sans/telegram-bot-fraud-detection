@@ -59,6 +59,12 @@ def _get_class_weights(model: Any, class_idx: int) -> np.ndarray | None:
         ]
         if coefs:
             return np.mean(coefs, axis=0)
+    if hasattr(model, "estimators_"):
+        sub_weights = [
+            w for est in model.estimators_ if (w := _get_class_weights(est, class_idx)) is not None
+        ]
+        if sub_weights:
+            return np.mean(sub_weights, axis=0)
     return None
 
 
