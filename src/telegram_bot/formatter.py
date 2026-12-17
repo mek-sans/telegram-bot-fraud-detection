@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from src.telegram_bot.api_client import PredictionResult
 
+CONFIDENCE_THRESHOLD = 0.60
+
 _LABEL_BADGES: dict[str, str] = {
     "Legitimate": "✅ Legitimate",
     "Spam": "⚠️ Spam",
@@ -32,7 +34,10 @@ def format_prediction(result: PredictionResult) -> str:
     """Format a PredictionResult into a concise Telegram reply."""
     badge = _LABEL_BADGES.get(result.label, result.label)
     header = f"{badge} ({result.confidence:.1%} confidence)"
+    lines = [header]
+    if result.confidence < CONFIDENCE_THRESHOLD:
+        lines.append("⚠️ Low confidence — this message is borderline; please verify manually.")
     summary = str(result.explanation.get("summary", "")).strip()
     if summary:
-        return f"{header}\n\nWhy: {summary}"
-    return header
+        lines.append(f"\nWhy: {summary}")
+    return "\n".join(lines)

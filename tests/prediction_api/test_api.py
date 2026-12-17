@@ -11,7 +11,13 @@ def test_health_reports_loaded_model(client: TestClient) -> None:
     body = response.json()
     assert body["status"] == "ok"
     assert body["model_loaded"] is True
-    assert body["model_name"] in {"naive_bayes", "logistic_regression", "svm"}
+    assert body["model_name"] in {
+        "naive_bayes",
+        "logistic_regression",
+        "svm",
+        "random_forest",
+        "soft_voting_ensemble",
+    }
     assert set(body["classes"]) == {"Legitimate", "Spam", "Scam"}
 
 
@@ -30,7 +36,13 @@ def test_predict_returns_full_contract(client: TestClient) -> None:
     assert body["is_suspicious"] == (body["label"] != "Legitimate")
     assert set(body["explanation"]) == {"keywords", "cues", "summary"}
     assert "Contains a link/URL" in body["explanation"]["cues"]
-    assert body["model_name"] in {"naive_bayes", "logistic_regression", "svm"}
+    assert body["model_name"] in {
+        "naive_bayes",
+        "logistic_regression",
+        "svm",
+        "random_forest",
+        "soft_voting_ensemble",
+    }
     assert body["inference_ms"] >= 0
 
 

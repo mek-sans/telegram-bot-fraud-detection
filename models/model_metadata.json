@@ -6,13 +6,21 @@
     "Spam"
   ],
   "metrics": {
-    "accuracy": 0.9756,
-    "macro_precision": 0.9665,
-    "macro_recall": 0.9634,
-    "macro_f1": 0.9649,
-    "weighted_f1": 0.9756
+    "accuracy": 0.9789,
+    "macro_precision": 0.9708,
+    "macro_recall": 0.9684,
+    "macro_f1": 0.9695,
+    "weighted_f1": 0.9788
   },
-  "trained_at": "2026-12-08T07:33:20.062124+00:00",
+  "best_params": {
+    "logistic_regression": {
+      "C": 2.0
+    },
+    "svm": {
+      "estimator__C": 2.0
+    }
+  },
+  "trained_at": "2026-12-17T11:33:47.034765+00:00",
   "dataset_summary": {
     "train_rows": 7391,
     "test_rows": 1848,

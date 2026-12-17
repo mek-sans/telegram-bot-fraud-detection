@@ -28,3 +28,10 @@ def test_format_spam_and_legitimate_badges() -> None:
 
     assert spam_text.startswith("⚠️ Spam (85.0% confidence)")
     assert legit_text == "✅ Legitimate (99.0% confidence)"
+
+
+def test_format_low_confidence_adds_borderline_warning() -> None:
+    text = format_prediction(_make_result("Scam", 0.52, "key terms: url"))
+    assert "🚨 Scam (52.0% confidence)" in text
+    assert "Low confidence" in text
+    assert "Why: key terms: url" in text

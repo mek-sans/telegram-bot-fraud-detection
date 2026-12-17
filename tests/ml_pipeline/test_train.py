@@ -51,7 +51,20 @@ def test_train_and_evaluate_exports_artifacts_and_explains(tmp_path: Path) -> No
 
     summary = train_and_evaluate(train_path=train_path, test_path=test_path, models_dir=models_dir)
 
-    assert summary["best_model"] in {"naive_bayes", "logistic_regression", "svm"}
+    assert summary["best_model"] in {
+        "naive_bayes",
+        "logistic_regression",
+        "svm",
+        "random_forest",
+        "soft_voting_ensemble",
+    }
+    assert set(summary["results"]) == {
+        "naive_bayes",
+        "logistic_regression",
+        "svm",
+        "random_forest",
+        "soft_voting_ensemble",
+    }
     assert (models_dir / "best_model.joblib").exists()
     assert (models_dir / "tfidf_vectorizer.joblib").exists()
     assert (models_dir / "model_metadata.json").exists()
