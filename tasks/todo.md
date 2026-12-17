@@ -50,3 +50,24 @@ See full spec: [SPEC-prediction-api.md](../spec/SPEC-prediction-api.md)
 
 - [x] Task: Smoke-test against the real trained model (requires datasets in `data/raw/`)
   - Verify: `uv run python -m src.ml_pipeline.prepare_data && uv run python -m src.ml_pipeline.train`, start the API, `POST /predict` with real Spam / Scam / Legitimate examples.
+
+
+# Tasks: `telegram-bot` (V1)
+
+See full spec: [SPEC-telegram-bot.md](../spec/SPEC-telegram-bot.md)
+
+- [x] Task: Add `python-telegram-bot`, `httpx`, `python-dotenv` and `.env.example`
+  - Acceptance: `uv sync` resolves cleanly; `.env.example` documents all required env vars.
+  - Files: `pyproject.toml`, `uv.lock`, `.env.example`
+
+- [x] Task: Implement `config.py`, `api_client.py`, `formatter.py`
+  - Acceptance: Settings load from `.env`/env vars; `PredictionAPIClient` handles `200`, `422`, `503`, and connection/timeout errors; formatter renders `Legitimate`, `Spam`, and `Scam` replies cleanly.
+  - Files: `src/telegram_bot/__init__.py`, `src/telegram_bot/config.py`, `src/telegram_bot/api_client.py`, `src/telegram_bot/formatter.py`
+
+- [x] Task: Implement `handlers.py` and `main.py`
+  - Acceptance: `/start`, `/help`, text/caption messages, and unsupported media messages work; `main.py` runs `Application.run_polling()`.
+  - Files: `src/telegram_bot/handlers.py`, `src/telegram_bot/main.py`
+
+- [x] Task: Write unit tests and run full test + lint suite
+  - Acceptance: `uv run pytest -v` and `uv run ruff check src tests` pass with 0 failures.
+  - Files: `tests/telegram_bot/test_api_client.py`, `tests/telegram_bot/test_formatter.py`, `tests/telegram_bot/test_handlers.py`
